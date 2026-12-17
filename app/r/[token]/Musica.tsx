@@ -66,10 +66,8 @@ export default function Musica() {
 
   return (
     <>
-      <section className="musica">
-        <p>🎵 Nuestra canción</p>
-        <div className="video" ref={hueco} />
-      </section>
+      {/* Solo se escucha: el video queda invisible y se controla con la barra. */}
+      <div className="solo-audio" ref={hueco} aria-hidden inert />
       <button className="barra" onClick={() => (sonando ? player.current?.pauseVideo() : player.current?.playVideo())}>
         <span className="icono" aria-hidden>{sonando ? "❚❚" : "▶"}</span>
         <span>{sonando ? "Sueños · Un Corazón" : "Escuchar la canción"}</span>
