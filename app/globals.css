@@ -60,7 +60,6 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid 
 @keyframes estallar { to { transform: rotate(calc(var(--i) * 47deg)) translateY(clamp(110px, 30vw, 230px)) rotate(400deg); opacity: 0; } }
 
 .musica { margin-top: 24px; background: #ffffff1f; border-radius: 20px; padding: 14px; font-weight: 800; }
-.musica.oculta { position: fixed; left: -9999px; width: 320px; }
 .video { width: min(100%, 360px); aspect-ratio: 16 / 9; min-height: 200px; margin: 10px auto; }
 .video iframe { border-radius: 12px; }
 
@@ -102,3 +101,15 @@ h1, .amigo { text-wrap: balance; overflow-wrap: anywhere; }
   .marco figcaption { display: none; }
   .marco { padding-bottom: 7px; }
 }
+
+/* Mini reproductor fijo abajo */
+.barra { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px; white-space: nowrap; min-height: 46px; padding: 6px 18px 6px 6px; cursor: pointer;
+  font: inherit; font-size: .85rem; font-weight: 800; color: var(--tinta); background: #fffffff2; border: 0; border-radius: 999px; box-shadow: 0 8px 24px #0006; }
+.barra .icono { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--rojo); color: var(--blanco); font-size: .75rem; }
+.ondas { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+.ondas i { width: 3px; height: 100%; border-radius: 2px; background: var(--rojo); transform-origin: bottom; animation: onda .9s ease-in-out infinite alternate; }
+.ondas i:nth-child(2) { animation-delay: .3s; }
+.ondas i:nth-child(3) { animation-delay: .6s; }
+@keyframes onda { from { transform: scaleY(.25); } }
+.pagina:has(.barra) { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
