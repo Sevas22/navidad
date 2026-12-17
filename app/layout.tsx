@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: { title: "🎁 Tienes un amigo secreto", description: "Abre tu regalo 🎄", images: ["/familia.jpg"] },
 };
 
-export const viewport: Viewport = { themeColor: "#b80f22" };
+export const viewport: Viewport = { themeColor: "#b80f22", viewportFit: "cover" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

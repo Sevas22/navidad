@@ -16,6 +16,12 @@ export default function Revelar({ de, para }: { de: string; para: string }) {
   const player = useRef<Player | null>(null);
   const hueco = useRef<HTMLDivElement>(null);
   const quiereSonar = useRef(false);
+  const tarjeta = useRef<HTMLElement>(null);
+
+  // Al abrir, deja el nombre a la vista en pantallas pequeñas.
+  useEffect(() => {
+    if (abierto) tarjeta.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [abierto]);
 
   useEffect(() => {
     let vivo = true;
@@ -60,7 +66,7 @@ export default function Revelar({ de, para }: { de: string; para: string }) {
 
   return (
     <>
-      <section className="tarjeta">
+      <section className="tarjeta" ref={tarjeta}>
         <h1>¡Hola, {de}!</h1>
         <p>Ya se hizo el sorteo del <b>Amigo Secreto</b> de la familia.</p>
         {!abierto ? (
