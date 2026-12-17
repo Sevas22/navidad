@@ -38,6 +38,11 @@ export default function Organizador() {
     `Este es tu link secreto (es solo para ti, ¡no lo compartas!):\n${link(p)}\n` +
     `🔊 Sube el volumen y toca el regalo ✨`;
 
+  // wa.me reenvía a otra dirección y en ese salto daña los emojis (salen como �).
+  // api.whatsapp.com recibe el texto directo y los deja intactos.
+  const enlaceWhatsApp = (tel: string, texto: string) =>
+    `https://api.whatsapp.com/send?phone=${tel}&text=${encodeURIComponent(texto)}`;
+
   function marcar(token: string) {
     const nuevos = [...new Set([...enviados, token])];
     setEnviados(nuevos);
@@ -70,7 +75,7 @@ export default function Organizador() {
             </div>
             <div className="acciones">
               <a className="boton wa" target="_blank" rel="noreferrer" onClick={() => marcar(p.token)}
-                 href={`https://wa.me/${p.tel}?text=${encodeURIComponent(mensaje(p))}`}>WhatsApp</a>
+                 href={enlaceWhatsApp(p.tel, mensaje(p))}>WhatsApp</a>
               <button className="boton suave" onClick={async () => {
                 await navigator.clipboard.writeText(link(p));
                 setCopiado(p.token);

@@ -14,7 +14,14 @@ export const metadata: Metadata = {
   title: "🎁 Amigo Secreto · Navidad en Familia",
   description: "Toca el regalo y descubre tu amigo secreto",
   robots: { index: false, follow: false },
-  openGraph: { title: "🎁 Tienes un amigo secreto", description: "Abre tu regalo 🎄", images: ["/familia.jpg"] },
+  openGraph: {
+    title: "🎁 Tienes un amigo secreto",
+    description: "Abre tu regalo 🎄",
+    type: "website",
+    locale: "es_CO",
+    siteName: "Navidad en Familia",
+    images: [{ url: "/familia.jpg", width: 1280, height: 960, alt: "Navidad en familia" }],
+  },
 };
 
 export const viewport: Viewport = { themeColor: "#b80f22", viewportFit: "cover" };
