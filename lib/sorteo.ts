@@ -3,8 +3,13 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, timingSafeEqu
 
 export type Persona = { nombre: string; tel: string };
 
+/** Lee una variable quitando las comillas que a veces quedan al pegarla en Vercel. */
+function limpia(nombre: string): string {
+  return (process.env[nombre] ?? "").trim().replace(/^["']+|["']+$/g, "").trim().normalize("NFC");
+}
+
 function variable(nombre: string): string {
-  const v = process.env[nombre]?.trim();
+  const v = limpia(nombre);
   if (!v) throw new Error(`Falta la variable de entorno ${nombre}`);
   return v;
 }
@@ -33,7 +38,7 @@ function leerParejas(personas: Persona[]): Map<number, number> {
     if (i < 0) throw new Error(`En PAREJAS no existe la persona "${n.trim()}"`);
     return i;
   };
-  for (const par of (process.env.PAREJAS ?? "").split(";").filter((s) => s.trim())) {
+  for (const par of limpia("PAREJAS").split(";").filter((s) => s.trim())) {
     const [a, b] = par.split("=").map(buscar);
     if (a === b || fijo.has(a) || fijo.has(b)) throw new Error(`Pareja inválida: ${par}`);
     fijo.set(a, b);

@@ -20,6 +20,8 @@ export async function POST(request: Request) {
     });
   } catch (e) {
     console.error(e);
-    return NextResponse.json({ error: "Falta configurar el sorteo en el servidor" }, { status: 500 });
+    // Solo llega aquí quien ya puso la contraseña correcta (o si falta CLAVE_ADMIN): el motivo ayuda a corregirlo.
+    const motivo = e instanceof Error ? e.message : "error desconocido";
+    return NextResponse.json({ error: `Revisa las variables en Vercel: ${motivo}` }, { status: 500 });
   }
 }
