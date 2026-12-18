@@ -22,7 +22,7 @@ export default function Organizador() {
     setCargando(true);
     setError("");
     try {
-      const r = await fetch("/api/sorteo", { method: "POST", body: JSON.stringify({ clave }) });
+      const r = await fetch("/api/sorteo", { method: "POST", body: JSON.stringify({ clave, enviados }) });
       const datos = await r.json();
       if (r.ok) setPersonas(datos.personas);
       else setError(datos.error);
@@ -71,7 +71,7 @@ export default function Organizador() {
           <li key={p.nombre}>
             <div>
               <b>{enviados.includes(p.token) && "✅ "}{p.nombre}</b>
-              <small>{telBonito(p.tel)}</small>
+              <small>{p.tel ? telBonito(p.tel) : "Sin celular: escoge el chat en WhatsApp"}</small>
             </div>
             <div className="acciones">
               <a className="boton wa" target="_blank" rel="noreferrer" onClick={() => marcar(p.token)}

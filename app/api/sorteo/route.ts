@@ -1,15 +1,32 @@
 import { NextResponse } from "next/server";
-import { claveCorrecta, crearToken, leerPersonas, sortear } from "@/lib/sorteo";
+import { claveCorrecta, crearToken, leerAgregados, leerPersonas, leerToken, sortear, sumarAgregados } from "@/lib/sorteo";
 
 export async function POST(request: Request) {
-  const { clave } = await request.json().catch(() => ({ clave: "" }));
+  const { clave, enviados } = await request.json().catch(() => ({ clave: "", enviados: [] }));
   try {
     if (!claveCorrecta(String(clave ?? ""))) {
       await new Promise((r) => setTimeout(r, 800)); // frena los intentos a la fuerza
       return NextResponse.json({ error: "Contraseña incorrecta" }, { status: 401 });
     }
-    const personas = leerPersonas();
-    const res = sortear(personas);
+    const base = leerPersonas();
+    let personas = base;
+    let res = sortear(base);
+
+    const agregados = leerAgregados();
+    if (agregados.length) {
+      // Los links ya enviados llegan cifrados desde este navegador: dicen quién ya tiene el suyo.
+      const yaTienen = new Set(
+        (Array.isArray(enviados) ? enviados : [])
+          .map((t) => leerToken(String(t))?.de)
+          .filter((de): de is string => Boolean(de)),
+      );
+      if (!yaTienen.size)
+        return NextResponse.json(
+          { error: "Abre esta página en el celular o computador desde donde enviaste los primeros links." },
+          { status: 409 },
+        );
+      ({ personas, res } = sumarAgregados(base, res, agregados, yaTienen));
+    }
     // Solo se devuelve el token cifrado: ni el organizador ve a quién le tocó quién.
     return NextResponse.json({
       personas: personas.map((p, i) => ({

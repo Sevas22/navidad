@@ -19,8 +19,8 @@ export function claveCorrecta(clave: string): boolean {
   return timingSafeEqual(h(clave), h(variable("CLAVE_ADMIN")));
 }
 
-export function leerPersonas(): Persona[] {
-  return variable("PARTICIPANTES")
+function aPersonas(texto: string): Persona[] {
+  return texto
     .split(";")
     .map((linea) => linea.trim())
     .filter(Boolean)
@@ -29,6 +29,41 @@ export function leerPersonas(): Persona[] {
       const d = tel.replace(/\D/g, "");
       return { nombre, tel: d.length === 10 && d.startsWith("3") ? `57${d}` : d };
     });
+}
+
+export const leerPersonas = () => aPersonas(variable("PARTICIPANTES"));
+
+/**
+ * Quienes se suman después de enviar los primeros links (AGREGADOS, mismo
+ * formato que PARTICIPANTES; el celular es opcional). Van aparte para que el
+ * sorteo de PARTICIPANTES no cambie.
+ */
+export const leerAgregados = () => aPersonas(limpia("AGREGADOS"));
+
+/**
+ * Suma a cada agregado sin tocar ningún link ya enviado: se elige a alguien
+ * que todavía no tenga su link (X). X pasa a regalarle al agregado, y el
+ * agregado recibe a quien antes tenía X. Nadie más cambia.
+ */
+export function sumarAgregados(base: Persona[], res: number[], agregados: Persona[], enviados: Set<string>) {
+  const personas = [...base, ...agregados];
+  const nuevo = [...res];
+  const pareja = leerParejas(base);
+  const valido = (a: number, b: number) => a !== b && !(personas[a].tel && personas[a].tel === personas[b].tel);
+  const siguiente = azar(JSON.stringify(["agregados", personas, [...enviados].sort()]));
+
+  for (let g = base.length; g < personas.length; g++) {
+    if (personas.slice(0, g).some((p) => p.nombre.toLowerCase() === personas[g].nombre.toLowerCase()))
+      throw new Error(`"${personas[g].nombre}" ya está en la lista`);
+    const opciones = [...Array(g).keys()].filter(
+      (x) => !enviados.has(personas[x].nombre) && !pareja.has(x) && valido(x, g) && valido(g, nuevo[x]),
+    );
+    if (!opciones.length) throw new Error(`No queda nadie sin link para sumar a ${personas[g].nombre}`);
+    const x = opciones[siguiente(opciones.length)];
+    nuevo[g] = nuevo[x];
+    nuevo[x] = g;
+  }
+  return { personas, res: nuevo };
 }
 
 function leerParejas(personas: Persona[]): Map<number, number> {
